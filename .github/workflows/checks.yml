@@ -1,0 +1,26 @@
+name: Plugin checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+      - name: Check PHP syntax
+        run: find mellat-woocommerce tests -name '*.php' -print0 | xargs -0 -n 1 php -l
+      - name: Check JavaScript syntax
+        run: |
+          node --check mellat-woocommerce/assets/blocks.js
+          node --check mellat-woocommerce/assets/handoff.js
+      - name: Simulate the bank protocols
+        run: php tests/protocol.php
